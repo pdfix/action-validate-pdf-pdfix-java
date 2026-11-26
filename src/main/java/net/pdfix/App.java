@@ -41,7 +41,7 @@ public class App {
   /// @KA:param input_pdf
   /// @KA:desc Tagged PDF document to check. It is only read, never changed. An untagged PDF has no MCIDs and gives "No
   /// duplicate MCIDs found".
-  /// @KA:problem "Input file must be an existing PDF document." (error 141)
+  /// @KA:problem "Input file must be an existing PDF document." (error 111)
   /// @KA:solution The file shown in the message was not found or does not have the `.pdf` extension. Select an existing
   /// PDF file.
   /// @KA:problem "Failed to open PDF document." and the next log line shows "PDFix SDK error 30" (error 120)
@@ -64,8 +64,8 @@ public class App {
   /// example remove the tags of the page and tag it again, and run the action again to check it.
   /// @KA:logic Result of the action
   /// @KA:desc The exit code is the number of duplicate MCIDs (0 to 100, more are shown as 100); all of them are a
-  /// normal result and the report is saved. Errors have codes above 100: 120 and 121 the PDF cannot be opened, 140 to
-  /// 142 wrong arguments, 101 an unexpected error. The log shows the error and, for PDFix SDK errors, the SDK error on
+  /// normal result and the report is saved. Errors have codes above 100: 110 to 112 wrong arguments, 120 and 121 the
+  /// PDF cannot be opened, 101 an unexpected error. The log shows the error and, for PDFix SDK errors, the SDK error on
   /// its own line.
   /// @KA:problem "Unforeseen error happened. More info in logs." (error 101)
   /// @KA:solution An unexpected error happened in the action. Send the log to PDFix support.

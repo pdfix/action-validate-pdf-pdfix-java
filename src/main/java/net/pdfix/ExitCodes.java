@@ -4,7 +4,7 @@ package net.pdfix;
  * Defines all system exit codes for the application.
  *
  * Exit codes 0-100 are the number of duplicate MCIDs (successful run). Errors are above 100 and use the
- * ranges of the other PDFix actions shifted by 100: 12X PDFix SDK, 14X arguments.
+ * ranges of the other PDFix actions shifted by 100: 11X arguments, 12X PDFix SDK.
  */
 public class ExitCodes {
     /** Biggest code for successful execution. Exit code 0-100 represents number of duplicate MCIDs. */
@@ -20,13 +20,13 @@ public class ExitCodes {
     public static final int PDFIX_PASSWORD = 121;
 
     /** Wrong command line arguments. */
-    public static final int ARG_GENERAL = 140;
+    public static final int ARG_GENERAL = 110;
 
     /** Input file is not an existing PDF file. */
-    public static final int ARG_INPUT_NOT_PDF = 141;
+    public static final int ARG_INPUT_NOT_PDF = 111;
 
     /** Input folder does not exist. */
-    public static final int ARG_FOLDER_NOT_EXISTS = 142;
+    public static final int ARG_FOLDER_NOT_EXISTS = 112;
 
     /** General error message for console. */
     public static final String GENERAL_MESSAGE = "Unforeseen error happened. More info in logs.";

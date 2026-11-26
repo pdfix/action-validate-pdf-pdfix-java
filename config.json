@@ -135,11 +135,11 @@
             ],
             "errors": {
                 "101": "Unforeseen error happened. More info in logs.",
+                "110": "Failed to parse arguments. Please check the usage and try again.",
+                "111": "Input file must be an existing PDF document.",
+                "112": "Input folder does not exist.",
                 "120": "Failed to open PDF document.",
-                "121": "PDF document is password-protected (pass the correct password with --password).",
-                "140": "Failed to parse arguments. Please check the usage and try again.",
-                "141": "Input file must be an existing PDF document.",
-                "142": "Input folder does not exist."
+                "121": "PDF document is password-protected (pass the correct password with --password)."
             },
             "progress_regex": "^(?<text>[^:]+):\\s+(?<progress>\\d{1,3})%"
         }
