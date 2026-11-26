@@ -144,7 +144,12 @@
                 }
             ],
             "errors": {
-                "101": "Unforseen error happened. More info in logs."
+                "101": "Unforeseen error happened. More info in logs.",
+                "120": "Failed to open PDF document.",
+                "121": "PDF document is password-protected.",
+                "140": "Failed to parse arguments. Please check the usage and try again.",
+                "141": "Input file must be an existing PDF document.",
+                "142": "Input folder does not exist."
             },
             "progress_regex": "^(?<text>[^:]+):\\s+(?<progress>\\d{1,3})%"
         }

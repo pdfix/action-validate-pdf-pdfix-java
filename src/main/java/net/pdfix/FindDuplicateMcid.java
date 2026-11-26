@@ -1,7 +1,6 @@
 package net.pdfix;
 
-import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -10,21 +9,29 @@ import net.pdfix.pdfixlib.*;
 public class FindDuplicateMcid {
     private static int kReportTypeDplicateMcid = 1;
     private static int kReportTypeArtifactMcid = 2;
+    // PDFix SDK error kErrorPdfInvalidPassword
+    private static final int kErrorPdfInvalidPassword = 34;
 
 
-    // Check for duplicate MCIDs in a PDF file. Return the number of dulicate mcids
-    // found
+    // Check for duplicate MCIDs in a PDF file and print them to standard output. Return the number of
+    // duplicate MCIDs found
     public static int checkDuplicateMcid(String path) throws Exception {
-        Pdfix pdfix = new Pdfix();
+        return checkDuplicateMcid(path, System.out);
+    }
 
-        File file = new File(path);
-        if (!file.exists()) {
-            throw new FileNotFoundException(path);
-        }
+    // Check for duplicate MCIDs in a PDF file and print them to the report. Return the number of
+    // duplicate MCIDs found
+    public static int checkDuplicateMcid(String path, PrintStream report) throws Exception {
+        Pdfix pdfix = new Pdfix();
 
         PdfDoc doc = pdfix.OpenDoc(path, "");
         if (doc == null) {
-            throw new ExpectedException(ExitCodes.GENERAL_ERROR, "Failed to open PDF document. " + path, pdfix);
+            if (pdfix.GetErrorType() == kErrorPdfInvalidPassword) {
+                throw new ExpectedException(
+                        ExitCodes.PDFIX_PASSWORD, ExitCodes.PDFIX_PASSWORD_MESSAGE + " " + path, pdfix);
+            }
+            throw new ExpectedException(
+                    ExitCodes.PDFIX_FAILED_TO_OPEN, ExitCodes.PDFIX_FAILED_TO_OPEN_MESSAGE + " " + path, pdfix);
         }
 
         int found = 0;
@@ -61,14 +68,14 @@ public class FindDuplicateMcid {
                         continue;
                     }
                     if (mcids.contains(mcid)) {
-                        reportMcid(i, obj, j, mcid, kReportTypeDplicateMcid);
+                        reportMcid(report, i, obj, j, mcid, kReportTypeDplicateMcid);
                         found++;
                     }
                     mcids.add(mcid);
                 }
                 if (isArtifact && (mcid != -1)) {
                     if (mcid != -1) {
-                        reportMcid(i, obj, j, mcid, kReportTypeArtifactMcid);
+                        reportMcid(report, i, obj, j, mcid, kReportTypeArtifactMcid);
                     }
                     lastMcid = -1;
                 }
@@ -83,12 +90,12 @@ public class FindDuplicateMcid {
         return found;
     }
 
-    public static void reportMcid(int pageNum, PdsPageObject obj, int index, int mcid, int reportType) {
+    public static void reportMcid(PrintStream report, int pageNum, PdsPageObject obj, int index, int mcid, int reportType) {
         // report type
         if (reportType == kReportTypeDplicateMcid) {
-            System.out.println("Error: Duplicate MCID found");
+            report.println("Error: Duplicate MCID found");
         } else if (reportType == kReportTypeArtifactMcid) {
-            System.out.println("Warning: Artifact with MCID found");
+            report.println("Warning: Artifact with MCID found");
         }
         String objType = getNiceObjType(obj.GetObjectType());
         String objBBox = getObjBBox(obj);
@@ -106,7 +113,7 @@ public class FindDuplicateMcid {
             info.append(String.format("  %-10s: %s\n", "Content", truncatedContent));
         }
 
-        System.out.println(info.toString());
+        report.println(info.toString());
     }
 
 
