@@ -15,7 +15,8 @@ In a tagged PDF every piece of tagged page content has an MCID that the structur
   - [Commands](#commands)
   - [Arguments](#arguments)
   - [Report](#report)
-  - [Return codes](#return-codes)
+  - [How it works](#how-it-works)
+  - [Exit codes](#exit-codes)
   - [Examples](#examples)
   - [PDFix Desktop integration](#pdfix-desktop-integration)
   - [Build](#build)
@@ -70,7 +71,14 @@ Total 1 duplicate MCID(s) found
 - `Warning: Artifact with MCID found`: an artifact has an MCID; it may still be used in the tag tree (not counted).
 - The last line is `Total N duplicate MCID(s) found` or `No duplicate MCIDs found`.
 
-## Return codes
+## How it works
+
+- Each PDF is opened with PDFix SDK (no license needed, the PDF is only read) and the content objects of every page are walked (page content only, not forms or annotations). An MCID that was already used on the same page is a duplicate; an artifact with an MCID is a warning.
+- With `--directory` all `.pdf` files of the folder and its subfolders are checked in path order; a file that cannot be opened is reported in the log and the others are still checked.
+- The report goes to stdout; log lines and progress go to stderr.
+- **Checks before processing:** arguments (110), input file (111) or folder (112).
+
+## Exit codes
 
 | Code | Meaning |
 |---|---|
