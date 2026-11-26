@@ -5,6 +5,8 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -21,7 +23,7 @@ public class App {
     File file = new File(filePath);
 
     if (!file.exists() || !file.isFile()) {
-      System.out.println("File does not exist or is not a regular file: " + filePath);
+      Logger.warning("File does not exist or is not a regular file: " + filePath);
       return false;
     }
 
@@ -30,14 +32,14 @@ public class App {
       int bytesRead = fis.read(buffer);
 
       if (bytesRead < 5) {
-        System.out.println("File is too small to be a valid PDF: " + filePath);
+        Logger.warning("File is too small to be a valid PDF: " + filePath);
         return false;
       }
 
       String fileSignature = new String(buffer, "UTF-8");
       return "%PDF-".equals(fileSignature);
     } catch (IOException e) {
-      System.out.println("Error reading file: " + e.getMessage());
+      Logger.error("Error reading file: " + e.getMessage());
       return false;
     }
   }
@@ -92,6 +94,10 @@ public class App {
         throw new RuntimeException("Missing operation argument. See --help");
       }
 
+      // Measure the time it takes to process the input
+      long startTime = System.currentTimeMillis();
+      Logger.info("Processing started at: " + now());
+
       progressBar = new ConsoleProgressBar("Gathering files");
 
       List<File> fileList = new ArrayList<>();
@@ -129,17 +135,20 @@ public class App {
           if (op == OP_DUPLICATE_MCID) {
             count += processFile(file);
           }
+        } catch (ExpectedException e) {
+          e.log();
         } catch (Exception e) {
-          System.err.println(e.getLocalizedMessage());
+          Logger.error(e.getLocalizedMessage());
         }
         System.out.println("===============================================================================\n");
         progressBar.update(step);
       }
-      System.out.println("Process complete");
-
       progressBar.setProgress(100f);
       progressBar.setTitle("Done");
       progressBar.waitUntilFinished();
+
+      double elapsed = (System.currentTimeMillis() - startTime) / 1000.0;
+      Logger.info(String.format(java.util.Locale.ROOT, "Processing finished at: %s. Elapsed time: %.2f seconds", now(), elapsed));
 
       System.exit(Math.min(count, ExitCodes.MAX_SUCCESS));
     } catch (Exception e) {
@@ -147,8 +156,8 @@ public class App {
         progressBar.stop();
       }
 
-      System.err.println(ExitCodes.GENERAL_MESSAGE);
-      System.err.println(e.getLocalizedMessage());
+      Logger.error(ExitCodes.GENERAL_MESSAGE);
+      Logger.error(e.getLocalizedMessage());
       System.exit(ExitCodes.GENERAL_ERROR);
     }
 
@@ -161,10 +170,14 @@ public class App {
       properties.load(App.class.getClassLoader().getResourceAsStream("version.properties"));
       VERSION = properties.getProperty("project.version");
       APP_NAME = properties.getProperty("project.name");
-      System.out.println(APP_NAME + " v" + VERSION + "\n");
+      Logger.info(APP_NAME + " v" + VERSION);
     } catch (IOException e) {
-      System.err.println("Error reading version information.");
+      Logger.warning("Error reading version information.");
     }
+  }
+
+  private static String now() {
+    return LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
   }
 
   // Collects all files from the specified directory
@@ -175,7 +188,7 @@ public class App {
           .filter(Files::isRegularFile) // Include only regular files (not directories)
           .forEach(path -> fileList.add(path.toFile()));
     } catch (IOException e) {
-      System.err.println("Error reading files: " + e.getMessage());
+      Logger.error("Error reading files: " + e.getMessage());
     }
     return fileList;
   }
@@ -185,7 +198,7 @@ public class App {
     System.out.println("File: " + file.getPath() + "");
 
     if (!isPDFFile(file.getAbsolutePath())) {
-      System.out.println("Not a PDF file");
+      Logger.warning("Not a PDF file: " + file.getPath());
       return 0;
     }
 

@@ -24,7 +24,7 @@ public class FindDuplicateMcid {
 
         PdfDoc doc = pdfix.OpenDoc(path, "");
         if (doc == null) {
-            throw new RuntimeException(pdfix.GetError());
+            throw new ExpectedException(ExitCodes.GENERAL_ERROR, "Failed to open PDF document. " + path, pdfix);
         }
 
         int found = 0;
@@ -32,7 +32,7 @@ public class FindDuplicateMcid {
         for (int i = 0; i < doc.GetNumPages(); i++) {
             PdfPage page = doc.AcquirePage(i);
             if (page == null) {
-                System.out.println("Warning: Unable to load page " + (i + 1));
+                Logger.warning("Unable to load page " + (i + 1));
                 continue;
             }
 

@@ -1,17 +1,12 @@
 package net.pdfix;
 
-import java.io.PrintStream;
-
 public class ConsoleProgressBar implements Runnable {
 
-    private boolean firstOutput = false;
     private final int outputLength = 60;
     private final int percentStart = 25;
     private volatile float progress;
     private final int totalUnits;
     private volatile String title;
-
-    private final PrintStream out;
 
     private final long startTime;
 
@@ -27,24 +22,19 @@ public class ConsoleProgressBar implements Runnable {
 
     // Constructors
     public ConsoleProgressBar() {
-        this("Progress", 100, true);
+        this("Progress", 100);
     }
 
     public ConsoleProgressBar(String title) {
-        this(title, 100, true);
+        this(title, 100);
     }
 
+    // Prints to standard error through Logger, so log lines and progress do not mix on one line
     public ConsoleProgressBar(String title, int totalUnits) {
-        this(title, totalUnits, true);
-    }
-
-    public ConsoleProgressBar(String title, int totalUnits, boolean useErrorStream) {
         this.title = title;
         this.totalUnits = totalUnits;
         this.progress = 0;
         this.startTime = System.currentTimeMillis();
-
-        this.out = useErrorStream ? System.err : System.out;
 
         thread = new Thread(this, "ConsoleProgressBar");
         thread.setDaemon(true);
@@ -65,8 +55,7 @@ public class ConsoleProgressBar implements Runnable {
     public void run() {
         while (running) {
 
-            printProgress(firstOutput, false);
-            firstOutput = false;
+            printProgress(false);
 
             if (progress >= totalUnits) {
                 running = false;
@@ -80,7 +69,7 @@ public class ConsoleProgressBar implements Runnable {
             } catch (InterruptedException ignored) {}
         }
 
-        printProgress(firstOutput, true);
+        printProgress(true);
         stopped = true;
     }
 
@@ -93,7 +82,7 @@ public class ConsoleProgressBar implements Runnable {
     // Change title
     public void setTitle(String newTitle) {
         if (newTitle.length() > (percentStart - 3)) {
-            System.err.println("Title for progress bar that you have chosen is longer than allowed, cutting.");
+            Logger.warning("Title for progress bar that you have chosen is longer than allowed, cutting.");
             newTitle = newTitle.substring(0, percentStart - 3);
         }
         title = newTitle;
@@ -119,7 +108,7 @@ public class ConsoleProgressBar implements Runnable {
     }
 
 
-    private void printProgress(boolean isFirst, boolean isLast) {
+    private void printProgress(boolean isLast) {
         float percent = Math.min(progress / totalUnits, 1.0f);
         int percentInt = (int) (percent * 100);
         int filled = (int) (percent * BAR_WIDTH);
@@ -127,10 +116,6 @@ public class ConsoleProgressBar implements Runnable {
 
         //Build the output string
         StringBuilder line = new StringBuilder(80);
-
-        if (!isFirst) {
-            line.append("\r");
-        }
 
         line.append(String.format("%s : ", title));
 
@@ -151,12 +136,7 @@ public class ConsoleProgressBar implements Runnable {
             line.append(" ".repeat(padding));
         }
 
-        if (isLast) {
-            line.append("\n");
-        }
-
-        //print it
-        out.print(line.toString());
+        Logger.progress(line.toString(), isLast);
     }
 
     private void wake() {
