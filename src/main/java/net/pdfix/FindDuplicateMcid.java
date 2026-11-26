@@ -3,6 +3,7 @@ package net.pdfix;
 import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import net.pdfix.pdfixlib.*;
 
@@ -163,7 +164,8 @@ public class FindDuplicateMcid {
     private static String getObjBBox(PdsPageObject obj) {
         StringBuilder info = new StringBuilder();
         PdfRect bbox = obj.GetBBox();
-        info.append(String.format("[%.2f, %.2f, %.2f, %.2f]", bbox.left, bbox.bottom, bbox.right, bbox.top));
+        // Locale.ROOT: decimal point on every system, for example [178.32, 733.28, 418.06, 748.27]
+        info.append(String.format(Locale.ROOT, "[%.2f, %.2f, %.2f, %.2f]", bbox.left, bbox.bottom, bbox.right, bbox.top));
         return info.toString();
     }
 
