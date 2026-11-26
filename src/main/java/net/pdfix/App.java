@@ -69,7 +69,7 @@ public class App {
 
       progressBar.update(10f);
       progressBar.setTitle("Processing files");
-      float step = fileList.size() / 90f;
+      float step = progressStep(fileList.size());
 
       int count = 0;
       int errorCode = 0;
@@ -107,6 +107,11 @@ public class App {
       Logger.info(String.format(
           Locale.ROOT, "Processing finished at: %s. Elapsed time: %.2f seconds", now(), elapsed));
     }
+  }
+
+  /** Progress per file: files share 10-100 %. */
+  static float progressStep(int files) {
+    return files == 0 ? 0f : 90f / files;
   }
 
   private static void printHelp(PrintStream out) {
