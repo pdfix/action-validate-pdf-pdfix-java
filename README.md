@@ -1,19 +1,20 @@
-# PDF Accessibility Validator using PDFix
+# Duplicate MCID Validator using PDFix
 
-A Java CLI tool for validating the compliance of PDF documents with accessibility standards such as WCAG, or PDF/UA.
+A Java CLI tool that finds duplicate MCIDs (Marked Content Identifiers) in the page content of tagged PDF documents.
 
 ## Introduction
 
-This tool validates PDF accessibility by checking for issues in tagged PDF documents. It leverages the PDFix SDK (free version) for reading and processing PDF files. Ensuring that PDFs are accessible is crucial for users with disabilities, and this tool helps identify and report potential issues.
+In a tagged PDF every piece of tagged page content has an MCID that the structure tree (tags) points to. An MCID must be unique on its page; when two pieces of content share one MCID, assistive technology cannot tell which tag they belong to. This tool reports every duplicate MCID with its page, position and text. It also warns about artifacts that have an MCID. It only reads the PDF and uses PDFix SDK without a license.
 
 ## Table of Contents
 
-- [PDF Accessibility Validator using PDFix](#pdf-accessibility-validator-using-pdfix)
+- [Duplicate MCID Validator using PDFix](#duplicate-mcid-validator-using-pdfix)
   - [Introduction](#introduction)
   - [Getting started](#getting-started)
   - [Usage](#usage)
   - [Commands](#commands)
   - [Arguments](#arguments)
+  - [Report](#report)
   - [Return codes](#return-codes)
   - [Examples](#examples)
   - [PDFix Desktop integration](#pdfix-desktop-integration)
@@ -23,7 +24,7 @@ This tool validates PDF accessibility by checking for issues in tagged PDF docum
 
 ## Getting started
 
-You need **Java 11 or newer** installed (the project is compiled for Java 11).
+You need **Java 11 or newer** installed (the project is compiled for Java 11). Java is not part of the release; install it yourself (also for PDFix Desktop).
 
 ## Usage
 
@@ -33,24 +34,56 @@ java -jar net.pdfix.validate-pdf-{version}.jar <command> [options]
 
 ## Commands
 
-- `duplicate-mcid`: Check for and report duplicate MCID (Marked Content Identifier) entries in a tagged PDF.
+- `duplicate-mcid`: Check for and report duplicate MCID entries in a tagged PDF.
 
 ## Arguments
 
-Provide either `--input` or `--directory`.
+Give exactly one of `--input` and `--directory`.
 
 | Option | Required | Type / expected value | Description |
 |---|:---:|---|---|
-| `-i`, `--input` | no* | Path to an existing `.pdf` file | Path to a single PDF file to validate |
-| `-d`, `--directory` | no* | Path to an existing directory | Path to a directory of files to validate (non-PDFs are skipped) |
+| `-i`, `--input` | one of | Path to an existing `.pdf` file | PDF file to validate |
+| `-d`, `--directory` | one of | Path to an existing directory | All `.pdf` files in the directory and its subdirectories |
+| `--password` | no | String | Password to open encrypted PDF documents |
+| `-h`, `--help` | no | Flag | Show usage |
 
-\* Exactly one of `--input` or `--directory` is expected.
+## Report
+
+The report goes to standard output; log lines (`[INFO]`, `[WARNING]`, `[ERROR]`) and the progress go to standard error. For every file:
+
+```text
+===============================================================================
+File: input.pdf
+Error: Duplicate MCID found
+  MCID      : 0
+  Page      : 1
+  Index     : 2
+  Type      : text
+  BBox      : [178.32, 733.28, 418.06, 748.27]
+  Content   : Multi-Platform PDF Library SDK
+
+Total 1 duplicate MCID(s) found
+===============================================================================
+```
+
+- `Error: Duplicate MCID found`: content with an MCID that was already used on the page (counted).
+- `Warning: Artifact with MCID found`: an artifact has an MCID; it may still be used in the tag tree (not counted).
+- The last line is `Total N duplicate MCID(s) found` or `No duplicate MCIDs found`.
 
 ## Return codes
 
-- `0`: Success, no duplicate MCIDs found
-- `1..100`: Success, duplicate MCIDs found (capped at 100)
-- `101+`: Error (details printed to stderr)
+| Code | Meaning |
+|---|---|
+| 0 | No duplicate MCIDs found |
+| 1–100 | Number of duplicate MCIDs found (capped at 100; with `--directory` the sum over all files) |
+| 101 | Unforeseen error, see the log |
+| 120 | Failed to open the PDF document (not a PDF or damaged) |
+| 121 | The PDF document is password-protected (pass the correct `--password`) |
+| 140 | Invalid arguments |
+| 141 | Input file is not an existing `.pdf` file |
+| 142 | Input directory does not exist |
+
+With `--directory` a file that cannot be opened is reported in the log, the other files are still checked, and the code of the first error is returned.
 
 ## Examples
 
@@ -60,15 +93,21 @@ Report duplicate MCIDs in one PDF:
 java -jar target/net.pdfix.validate-pdf-{version}.jar duplicate-mcid -i "path/to/your/file.pdf"
 ```
 
-Report duplicate MCIDs in a folder:
+Report duplicate MCIDs in all PDFs of a folder and save the report:
 
 ```bash
-java -jar target/net.pdfix.validate-pdf-{version}.jar duplicate-mcid -d "path/to/folder"
+java -jar target/net.pdfix.validate-pdf-{version}.jar duplicate-mcid -d "path/to/folder" > report.txt
+```
+
+Report duplicate MCIDs in an encrypted PDF:
+
+```bash
+java -jar target/net.pdfix.validate-pdf-{version}.jar duplicate-mcid -i "path/to/your/file.pdf" --password "<password>"
 ```
 
 ## PDFix Desktop integration
 
-PDFix Desktop supports the integration of external actions into its user interface.
+PDFix Desktop supports the integration of external actions into its user interface. The action **Duplicate MCID Report in TXT** runs the jar with `java -jar` and saves the report as a TXT file, so Java must be installed.
 
 - Releases: `https://github.com/pdfix/action-validate-pdf-pdfix-java/releases/latest`
 
@@ -85,7 +124,7 @@ unzip lib/pdfixlib-10.0.0.jar.zip -d lib/
 mvn install:install-file -Dfile=lib/net.pdfix.pdfixlib-10.0.0.jar -DgroupId=net.pdfix -DartifactId=net.pdfix.pdfixlib -Dversion=10.0.0 -Dpackaging=jar
 ```
 
-Compile, test, and package:
+Compile, test, and package (unit tests run with `mvn test` and `mvn package`):
 
 ```bash
 mvn compile
