@@ -80,9 +80,9 @@ Download and install the PDFix SDK dependency into your local Maven repository:
 
 ```bash
 mkdir -p lib
-curl -L https://github.com/pdfix/pdfix_sdk_builds/releases/download/v8.4.3/java8-net.pdfix.pdfixlib-8.4.3.jar.zip -o lib/pdfixlib-8.4.3.jar.zip
-unzip lib/pdfixlib-8.4.3.jar.zip -d lib/
-mvn install:install-file -Dfile=lib/net.pdfix.pdfixlib-8.4.3.jar -DgroupId=net.pdfix -DartifactId=net.pdfix.pdfixlib -Dversion=8.4.3 -Dpackaging=jar
+curl -L https://github.com/pdfix/pdfix_sdk_builds/releases/download/v10.0.0/java-net.pdfix.pdfixlib-10.0.0_14ecb689.jar.zip -o lib/pdfixlib-10.0.0.jar.zip
+unzip lib/pdfixlib-10.0.0.jar.zip -d lib/
+mvn install:install-file -Dfile=lib/net.pdfix.pdfixlib-10.0.0.jar -DgroupId=net.pdfix -DartifactId=net.pdfix.pdfixlib -Dversion=10.0.0 -Dpackaging=jar
 ```
 
 Compile, test, and package:
