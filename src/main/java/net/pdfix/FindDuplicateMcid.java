@@ -24,70 +24,80 @@ public class FindDuplicateMcid {
     // duplicate MCIDs found
     public static int checkDuplicateMcid(String path, PrintStream report) throws Exception {
         Pdfix pdfix = new Pdfix();
-
-        PdfDoc doc = pdfix.OpenDoc(path, "");
-        if (doc == null) {
-            if (pdfix.GetErrorType() == kErrorPdfInvalidPassword) {
+        try {
+            PdfDoc doc = pdfix.OpenDoc(path, "");
+            if (doc == null) {
+                if (pdfix.GetErrorType() == kErrorPdfInvalidPassword) {
+                    throw new ExpectedException(
+                            ExitCodes.PDFIX_PASSWORD, ExitCodes.PDFIX_PASSWORD_MESSAGE + " " + path, pdfix);
+                }
                 throw new ExpectedException(
-                        ExitCodes.PDFIX_PASSWORD, ExitCodes.PDFIX_PASSWORD_MESSAGE + " " + path, pdfix);
+                        ExitCodes.PDFIX_FAILED_TO_OPEN, ExitCodes.PDFIX_FAILED_TO_OPEN_MESSAGE + " " + path, pdfix);
             }
-            throw new ExpectedException(
-                    ExitCodes.PDFIX_FAILED_TO_OPEN, ExitCodes.PDFIX_FAILED_TO_OPEN_MESSAGE + " " + path, pdfix);
-        }
-
-        int found = 0;
-
-        for (int i = 0; i < doc.GetNumPages(); i++) {
-            PdfPage page = doc.AcquirePage(i);
-            if (page == null) {
-                Logger.warning("Unable to load page " + (i + 1));
-                continue;
-            }
-
-            PdsContent content = page.GetContent();
-            if (content == null) {
-                page.Release();
-                continue;
-            }
-
-            int lastMcid = -1;
-            PdsPageObject lastObject = null;
-            List<Integer> mcids = new ArrayList<Integer>();
-            for (int j = 0; j < content.GetNumObjects(); j++) {
-                PdsPageObject obj = content.GetObject(j);
-                PdsContentMark contentMark = obj.GetContentMark();
-                int mcid = obj.GetMcid();
-                Boolean isArtifact = (contentMark.GetTagArtifact() != -1);
-
-                // reports following options:
-                // Error: duplicite MCID in tagged content (second MCID occurence can be in tagged content or artifact)
-                // Warning: MCID set for Artifact (it may be used in tag tree)
-
-                if ((mcid != lastMcid) || ((mcid != -1) && (lastObject != null) && (!compareContentMarkMCID(obj, lastObject)))) {
-                    lastMcid = mcid;
-                    if (mcid == -1) {
+            try {
+                int found = 0;
+                for (int i = 0; i < doc.GetNumPages(); i++) {
+                    PdfPage page = doc.AcquirePage(i);
+                    if (page == null) {
+                        Logger.warning("Unable to load page " + (i + 1));
                         continue;
                     }
-                    if (mcids.contains(mcid)) {
-                        reportMcid(report, i, obj, j, mcid, kReportTypeDplicateMcid);
-                        found++;
+                    try {
+                        found += checkPage(report, page, i);
+                    } finally {
+                        page.Release();
                     }
-                    mcids.add(mcid);
                 }
-                if (isArtifact && (mcid != -1)) {
-                    if (mcid != -1) {
-                        reportMcid(report, i, obj, j, mcid, kReportTypeArtifactMcid);
-                    }
-                    lastMcid = -1;
-                }
-                lastObject = obj;
+                return found;
+            } finally {
+                doc.Close();
             }
-            page.Release();
+        } finally {
+            // Released also when the document cannot be opened or checking fails
+            pdfix.Destroy();
+        }
+    }
+
+    // Check one page, return the number of duplicate MCIDs found on it
+    private static int checkPage(PrintStream report, PdfPage page, int i) {
+        int found = 0;
+        PdsContent content = page.GetContent();
+        if (content == null) {
+            return 0;
         }
 
-        doc.Close();
-        pdfix.Destroy();
+        int lastMcid = -1;
+        PdsPageObject lastObject = null;
+        List<Integer> mcids = new ArrayList<Integer>();
+        for (int j = 0; j < content.GetNumObjects(); j++) {
+            PdsPageObject obj = content.GetObject(j);
+            PdsContentMark contentMark = obj.GetContentMark();
+            int mcid = obj.GetMcid();
+            Boolean isArtifact = (contentMark.GetTagArtifact() != -1);
 
+            // reports following options:
+            // Error: duplicite MCID in tagged content (second MCID occurence can be in tagged content or artifact)
+            // Warning: MCID set for Artifact (it may be used in tag tree)
+
+            if ((mcid != lastMcid) || ((mcid != -1) && (lastObject != null) && (!compareContentMarkMCID(obj, lastObject)))) {
+                lastMcid = mcid;
+                if (mcid == -1) {
+                    continue;
+                }
+                if (mcids.contains(mcid)) {
+                    reportMcid(report, i, obj, j, mcid, kReportTypeDplicateMcid);
+                    found++;
+                }
+                mcids.add(mcid);
+            }
+            if (isArtifact && (mcid != -1)) {
+                if (mcid != -1) {
+                    reportMcid(report, i, obj, j, mcid, kReportTypeArtifactMcid);
+                }
+                lastMcid = -1;
+            }
+            lastObject = obj;
+        }
         return found;
     }
 
