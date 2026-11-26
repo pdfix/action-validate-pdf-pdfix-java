@@ -28,6 +28,50 @@ public class App {
     System.exit(run(args, System.out));
   }
 
+  /// @KA:action pdfix_generate_duplicate_mcid_report_to_txt
+  /// @KA:desc Finds duplicate MCIDs (marked content identifiers) in the page content of a tagged PDF and saves a report
+  /// as a TXT file. Every piece of tagged content has an MCID that a tag points to; when two pieces on one page share
+  /// an MCID, assistive technology cannot tell which tag they belong to. The report lists every duplicate with its
+  /// page, object type, bounding box and text, and warns about artifacts that have an MCID. The PDF itself is not
+  /// changed.
+  /// @KA:context Use it on a tagged PDF when an accessibility checker reports content that belongs to the wrong tag, or
+  /// after editing tagged content, to find the content to fix. It checks only MCIDs, not other accessibility rules.
+  /// Runs locally with Java (`java -jar`), which must be installed on your computer; nothing leaves your computer and
+  /// no PDFix license is needed.
+  /// @KA:param input_pdf
+  /// @KA:desc Tagged PDF document to check. It is only read, never changed. An untagged PDF has no MCIDs and gives "No
+  /// duplicate MCIDs found".
+  /// @KA:problem "Input file must be an existing PDF document." (error 141)
+  /// @KA:solution The file shown in the message was not found or does not have the `.pdf` extension. Select an existing
+  /// PDF file.
+  /// @KA:problem "Failed to open PDF document." and the next log line shows "PDFix SDK error 30" (error 120)
+  /// @KA:solution The file is not a valid PDF or it is damaged. Open and save it again in a PDF editor and run the
+  /// action again.
+  /// @KA:problem "PDF document is password-protected ..." and the next log line shows "PDFix SDK error 34" (error 121)
+  /// @KA:solution The PDF needs a password to open. Remove the password and run the action again. From the command
+  /// line, pass it with `--password`.
+  /// @KA:param output_txt
+  /// @KA:desc Text file where the report is saved. For every file the report has a `File:` line, one block per finding
+  /// and a last line `Total N duplicate MCID(s) found` or `No duplicate MCIDs found`.
+  /// @KA:logic Reading the report
+  /// @KA:desc "Error: Duplicate MCID found" is content whose MCID was already used on the page; it is counted.
+  /// "Warning: Artifact with MCID found" is an artifact that has an MCID, which may still be used by a tag; it is not
+  /// counted. Each block shows the MCID, the page, the index of the page object in the page content, its type (text,
+  /// path, image, shading, form), its bounding box in PDF points and up to 80 characters of its text, so you can find
+  /// it in the Content panel.
+  /// @KA:problem The report lists duplicate MCIDs.
+  /// @KA:solution Two pieces of content share one MCID, so a tag points to both. Retag the affected content, for
+  /// example remove the tags of the page and tag it again, and run the action again to check it.
+  /// @KA:logic Result of the action
+  /// @KA:desc The exit code is the number of duplicate MCIDs (0 to 100, more are shown as 100); all of them are a
+  /// normal result and the report is saved. Errors have codes above 100: 120 and 121 the PDF cannot be opened, 140 to
+  /// 142 wrong arguments, 101 an unexpected error. The log shows the error and, for PDFix SDK errors, the SDK error on
+  /// its own line.
+  /// @KA:problem "Unforeseen error happened. More info in logs." (error 101)
+  /// @KA:solution An unexpected error happened in the action. Send the log to PDFix support.
+  /// @KA:problem The action does not start and the log says that `java` was not found.
+  /// @KA:solution The action runs with Java, which is not part of PDFix Desktop. Install Java 11 or newer and run the
+  /// action again.
   /**
    * Run the application.
    *
