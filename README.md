@@ -23,7 +23,7 @@ This tool validates PDF accessibility by checking for issues in tagged PDF docum
 
 ## Getting started
 
-You need **Java 8 or newer** installed (the project targets Java 1.8 via Maven compiler settings).
+You need **Java 11 or newer** installed (the project is compiled for Java 11).
 
 ## Usage
 
