@@ -78,7 +78,7 @@ public class App {
       for (File file : fileList) {
         report.println(SEPARATOR);
         try {
-          count += processFile(file, report);
+          count += processFile(file, arguments.password, report);
         } catch (ExpectedException e) {
           e.log();
           if (errorCode == 0) {
@@ -124,6 +124,7 @@ public class App {
     out.println("Arguments (exactly one of -i and -d):");
     out.println("  -i <file>         : Path to a PDF file to process");
     out.println("  -d <directory>    : Path to a directory to process (all .pdf files, also in subfolders)");
+    out.println("  --password <pw>   : Password to open encrypted PDF documents");
   }
 
   private static void stopProgress(ConsoleProgressBar progressBar) {
@@ -163,10 +164,10 @@ public class App {
     }
   }
 
-  private static int processFile(File file, PrintStream report) throws Exception {
+  private static int processFile(File file, String password, PrintStream report) throws Exception {
     report.println("File: " + file.getPath());
 
-    int count = FindDuplicateMcid.checkDuplicateMcid(file.getAbsolutePath(), report);
+    int count = FindDuplicateMcid.checkDuplicateMcid(file.getAbsolutePath(), password, report);
     if (count == 0) {
       report.println("No duplicate MCIDs found");
     } else {

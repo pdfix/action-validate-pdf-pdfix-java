@@ -17,15 +17,15 @@ public class FindDuplicateMcid {
     // Check for duplicate MCIDs in a PDF file and print them to standard output. Return the number of
     // duplicate MCIDs found
     public static int checkDuplicateMcid(String path) throws Exception {
-        return checkDuplicateMcid(path, System.out);
+        return checkDuplicateMcid(path, "", System.out);
     }
 
     // Check for duplicate MCIDs in a PDF file and print them to the report. Return the number of
-    // duplicate MCIDs found
-    public static int checkDuplicateMcid(String path, PrintStream report) throws Exception {
+    // duplicate MCIDs found. The password opens an encrypted PDF (empty for none)
+    public static int checkDuplicateMcid(String path, String password, PrintStream report) throws Exception {
         Pdfix pdfix = new Pdfix();
         try {
-            PdfDoc doc = pdfix.OpenDoc(path, "");
+            PdfDoc doc = pdfix.OpenDoc(path, password);
             if (doc == null) {
                 if (pdfix.GetErrorType() == kErrorPdfInvalidPassword) {
                     throw new ExpectedException(

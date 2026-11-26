@@ -33,7 +33,8 @@ public class ExitCodes {
 
     public static final String PDFIX_FAILED_TO_OPEN_MESSAGE = "Failed to open PDF document.";
 
-    public static final String PDFIX_PASSWORD_MESSAGE = "PDF document is password-protected.";
+    public static final String PDFIX_PASSWORD_MESSAGE =
+        "PDF document is password-protected (pass the correct password with --password).";
 
     public static final String ARG_GENERAL_MESSAGE = "Failed to parse arguments. Please check the usage and try again.";
 

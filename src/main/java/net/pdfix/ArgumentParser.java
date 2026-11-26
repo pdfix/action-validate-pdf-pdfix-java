@@ -17,6 +17,7 @@ public final class ArgumentParser {
     public String operation = "";
     public String input = "";
     public String directory = "";
+    public String password = "";
   }
 
   /**
@@ -46,6 +47,9 @@ public final class ArgumentParser {
         case "-d":
         case "--directory":
           arguments.directory = value(args, ++i, arg);
+          break;
+        case "--password":
+          arguments.password = value(args, ++i, arg);
           break;
         default:
           throw argumentError("Unexpected argument " + arg);
