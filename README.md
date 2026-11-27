@@ -84,12 +84,12 @@ Total 1 duplicate MCID(s) found
 |---|---|
 | 0 | No duplicate MCIDs found |
 | 1–100 | Number of duplicate MCIDs found (capped at 100; with `--directory` the sum over all files) |
-| 101 | Unforeseen error, see the log |
+| 101 | Unexpected error (`Failed to run the program.`), see the log |
 | 110 | Invalid arguments |
 | 111 | Input file is not an existing `.pdf` file |
 | 112 | Input directory does not exist |
 | 120 | Failed to open the PDF document (not a PDF or damaged) |
-| 121 | The PDF document is password-protected (pass the correct `--password`) |
+| 121 | The PDF document is password-protected (remove the password, or pass it with `--password`) |
 
 With `--directory` a file that cannot be opened is reported in the log, the other files are still checked, and the code of the first error is returned.
 

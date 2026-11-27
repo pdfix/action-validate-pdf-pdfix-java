@@ -47,9 +47,9 @@ public class App {
   /// @KA:problem "Failed to open PDF document." and the next log line shows "PDFix SDK error 30" (error 120)
   /// @KA:solution The file is not a valid PDF or it is damaged. Open and save it again in a PDF editor and run the
   /// action again.
-  /// @KA:problem "PDF document is password-protected ..." and the next log line shows "PDFix SDK error 34" (error 121)
-  /// @KA:solution The PDF needs a password to open. Remove the password and run the action again. From the command
-  /// line, pass it with `--password`.
+  /// @KA:problem "PDF document is password-protected. Remove the password with another action first." (error 121)
+  /// @KA:solution The PDF needs a password to open. Remove the password with another action or in a PDF editor and
+  /// run the action again. From the command line, pass the password with `--password`.
   /// @KA:param output_txt
   /// @KA:desc Text file where the report is saved. For every file the report has a `File:` line, one block per finding
   /// and a last line `Total N duplicate MCID(s) found` or `No duplicate MCIDs found`.
@@ -67,7 +67,7 @@ public class App {
   /// normal result and the report is saved. Errors have codes above 100: 110 to 112 wrong arguments, 120 and 121 the
   /// PDF cannot be opened, 101 an unexpected error. The log shows the error and, for PDFix SDK errors, the SDK error on
   /// its own line.
-  /// @KA:problem "Unforeseen error happened. More info in logs." (error 101)
+  /// @KA:problem "Failed to run the program." (error 101)
   /// @KA:solution An unexpected error happened in the action. Send the log to PDFix support.
   /// @KA:problem The action does not start and the log says that `java` was not found.
   /// @KA:solution The action runs with Java, which is not part of PDFix Desktop. Install Java 11 or newer and run the
