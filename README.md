@@ -2,6 +2,20 @@
 
 A Java CLI tool that finds duplicate MCIDs (Marked Content Identifiers) in the page content of tagged PDF documents.
 
+> [!WARNING]
+> **Deprecated.** PDFix SDK has this check built in since version **10.1.0**, so this action is no longer
+> developed and no new version will be released (the last one is `v1.0.0`). PDFix Desktop **4.1.0** and newer
+> does not offer it for installation.
+>
+> Use instead:
+>
+> - **PDFix Desktop 4.1.0 and newer**: the built-in PDFix validation finds duplicate MCIDs, the action
+>   **Fix Structure** repairs them.
+> - **PDFix SDK 10.1.0 and newer**: `PdfDoc.SaveValidationReport` with the rule `tags.content.mcid_unique` writes
+>   an XML report, the action `fix_tag_tree` repairs the document.
+>
+> The repository stays available for users of older PDFix Desktop versions and as an example of a Java action.
+
 ## Introduction
 
 In a tagged PDF every piece of tagged page content has an MCID that the structure tree (tags) points to. An MCID must be unique on its page; when two pieces of content share one MCID, assistive technology cannot tell which tag they belong to. This tool reports every duplicate MCID with its page, position and text. It also warns about artifacts that have an MCID. It only reads the PDF and uses PDFix SDK without a license.

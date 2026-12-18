@@ -76,40 +76,44 @@ jobs:
 #        MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
 #        MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
 
-    - name: Create GitHub Release
-      uses: softprops/action-gh-release@2bb465e97f322d3cb2a965294d483e0d26a67aa9 # v3.0.1
-      with:
-        files: |
-          net.pdfix.validate-pdf-${{ env.tag }}.zip
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    # The action is deprecated: no release is created or published anymore. The steps below stay here
+    # commented out only for reference. A new version in versions.json would offer the action in PDFix
+    # Desktop again.
 
-    - name: Upload to FTP
-      run: |
-          curl -T config.json ftp.pdfix.net/update-service/v1/actions/${{ env.ACTION_NAMESPACE }}/${{ env.ACTION_REPOSITORY }}/config.json --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" --ftp-create-dirs
+    # - name: Create GitHub Release
+    #   uses: softprops/action-gh-release@2bb465e97f322d3cb2a965294d483e0d26a67aa9 # v3.0.1
+    #   with:
+    #     files: |
+    #       net.pdfix.validate-pdf-${{ env.tag }}.zip
+    #   env:
+    #     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-    - name: Prepare directory for versions repository
-      run: mkdir -p pdfix-version-updates
+    # - name: Upload to FTP
+    #   run: |
+    #       curl -T config.json ftp.pdfix.net/update-service/v1/actions/${{ env.ACTION_NAMESPACE }}/${{ env.ACTION_REPOSITORY }}/config.json --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" --ftp-create-dirs
 
-    - name: Generate GitHub App token
-      id: app-token
-      # pinned by sha commit to avoid tag repointing supply-chain attacks
-      uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-      with:
-        app-id: ${{ secrets.APP_ID }}
-        private-key: ${{ secrets.APP_PRIVATE_KEY }}
-        owner: pdfix
-        repositories: pdfix-version-updates
+    # - name: Prepare directory for versions repository
+    #   run: mkdir -p pdfix-version-updates
 
-    - name: Checkout versions repo
-      uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
-      with:
-        repository: pdfix/pdfix-version-updates
-        path: pdfix-version-updates
-        token: ${{ steps.app-token.outputs.token }}
-        ref: main
-        fetch-depth: 0
-        fetch-tags: true
+    # - name: Generate GitHub App token
+    #   id: app-token
+    #   # pinned by sha commit to avoid tag repointing supply-chain attacks
+    #   uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+    #   with:
+    #     app-id: ${{ secrets.APP_ID }}
+    #     private-key: ${{ secrets.APP_PRIVATE_KEY }}
+    #     owner: pdfix
+    #     repositories: pdfix-version-updates
 
-    - name: Update versions repository with new version
-      run: chmod +x update_versions_repository.sh && ./update_versions_repository.sh ${{ env.ACTION_NAMESPACE }} ${{ env.ACTION_REPOSITORY }} ${{ env.tag }}
+    # - name: Checkout versions repo
+    #   uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+    #   with:
+    #     repository: pdfix/pdfix-version-updates
+    #     path: pdfix-version-updates
+    #     token: ${{ steps.app-token.outputs.token }}
+    #     ref: main
+    #     fetch-depth: 0
+    #     fetch-tags: true
+
+    # - name: Update versions repository with new version
+    #   run: chmod +x update_versions_repository.sh && ./update_versions_repository.sh ${{ env.ACTION_NAMESPACE }} ${{ env.ACTION_REPOSITORY }} ${{ env.tag }}
